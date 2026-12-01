@@ -55,41 +55,54 @@ export function IntakeForm({ config }: { config: IntakeConfig }) {
   }
 
   return (
-    <form className="intake_form" onSubmit={handleSubmit} noValidate>
-      {config.fields.map((field) => (
-        <IntakeFieldRow
-          key={field.name}
-          field={field}
-          formId={formId}
-          value={answers[field.name] ?? ""}
-          onChange={(value) => set(field.name, value)}
-        />
-      ))}
-
-      {/* Honeypot — hidden from people, tempting to bots. */}
-      <div className="intake_honeypot" aria-hidden="true">
-        <label htmlFor={`${formId}-company`}>Company</label>
-        <input
-          id={`${formId}-company`}
-          type="text"
-          name="company"
-          tabIndex={-1}
-          autoComplete="off"
-          value={company}
-          onChange={(event) => setCompany(event.target.value)}
-        />
+    <>
+      <div className="intake_header">
+        <h1 data-scramble="scroll" className="section-eyebrow">
+          {config.eyebrow}
+        </h1>
+        <h2 className="intake_heading">{config.heading}</h2>
+        <div className="intake_intro">
+          {config.intro.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </div>
       </div>
+      <form className="intake_form" onSubmit={handleSubmit} noValidate>
+        {config.fields.map((field) => (
+          <IntakeFieldRow
+            key={field.name}
+            field={field}
+            formId={formId}
+            value={answers[field.name] ?? ""}
+            onChange={(value) => set(field.name, value)}
+          />
+        ))}
 
-      {status === "error" && error && (
-        <p className="intake_error" role="alert">
-          {error}
-        </p>
-      )}
+        {/* Honeypot — hidden from people, tempting to bots. */}
+        <div className="intake_honeypot" aria-hidden="true">
+          <label htmlFor={`${formId}-company`}>Company</label>
+          <input
+            id={`${formId}-company`}
+            type="text"
+            name="company"
+            tabIndex={-1}
+            autoComplete="off"
+            value={company}
+            onChange={(event) => setCompany(event.target.value)}
+          />
+        </div>
 
-      <button className="intake_button" type="submit" disabled={status === "sending"}>
-        {status === "sending" ? "Sending…" : config.submitLabel}
-      </button>
-    </form>
+        {status === "error" && error && (
+          <p className="intake_error" role="alert">
+            {error}
+          </p>
+        )}
+
+        <button className="intake_button" type="submit" disabled={status === "sending"}>
+          {status === "sending" ? "Sending…" : config.submitLabel}
+        </button>
+      </form>
+    </>
   );
 }
 
