@@ -1,5 +1,6 @@
 import { book } from "./documents/book";
 import { contactFormSubmission } from "./documents/contact-form-submission";
+import { intake } from "./documents/intake";
 import { order } from "./documents/order";
 import { page } from "./documents/page";
 import { portfolio } from "./documents/portfolio";
@@ -23,6 +24,7 @@ export const schemaTypes = [
   page,
   project,
   contactFormSubmission,
+  intake,
   aspectRatio,
   videoOptions,
   riveOptions,

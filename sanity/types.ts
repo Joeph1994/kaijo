@@ -1474,6 +1474,20 @@ export type AspectRatio =
   | 1.4
   | 0.7142857142857143;
 
+export type Intake = {
+  _id: string;
+  _type: "intake";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  kind?: "workshop" | "review";
+  name?: string;
+  email?: string;
+  details?: string;
+  receivedAt?: string;
+  handled?: boolean;
+};
+
 export type ContactFormSubmission = {
   _id: string;
   _type: "contactFormSubmission";
@@ -2326,6 +2340,7 @@ export type AllSanitySchemaTypes =
   | RiveOptions
   | VideoOptions
   | AspectRatio
+  | Intake
   | ContactFormSubmission
   | PortfolioReference
   | Project

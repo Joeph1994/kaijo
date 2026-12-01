@@ -3,6 +3,7 @@ import { Resend } from "resend";
 import Stripe from "stripe";
 import { env } from "~/env";
 import { sanityEditClient } from "~/features/sanity/client";
+import { type IntakeKind, intakeKindsForCart, intakeUrl } from "~/features/store/intake/links";
 import { printSkusConsumedBy } from "~/features/store/stock";
 import { voucherFor } from "~/features/store/voucher";
 import { generateVoucherCode, isVoucherSku, voucherSubject } from "~/features/store/voucher-code";
@@ -11,6 +12,26 @@ import { renderVoucherPdf, voucherPdfAssets } from "~/features/store/voucher-pdf
 export const runtime = "nodejs";
 
 const NOTIFY_TO = "me@joephijwegen.com";
+
+/**
+ * Lines inviting the buyer to the right post-booking intake form, for the voucher and thank-you
+ * emails. The form page itself carries the detail (portfolio upload instructions, etc.).
+ */
+function intakeInviteLines(kinds: IntakeKind[], baseUrl: string): string[] {
+  const lines: string[] = [];
+  for (const kind of kinds) {
+    const url = intakeUrl(kind, baseUrl);
+    if (kind === "workshop") {
+      lines.push(
+        "Before your workshop, please take a couple of minutes to fill in a short intake so I can tailor the day to you:",
+        url
+      );
+    } else {
+      lines.push("To get the most from your portfolio review, please fill in a short intake and send me your photos here:", url);
+    }
+  }
+  return lines;
+}
 
 /** Parse the compact `id|qty;id|qty` cart written by /api/checkout into the session metadata. */
 function parseCart(meta: string | null | undefined): Array<{ id: string; qty: number }> {
@@ -129,6 +150,9 @@ export async function POST(req: Request) {
     unitPrice: (li.price?.unit_amount ?? 0) / 100,
   }));
 
+  // Which post-booking intake(s) this order calls for (workshop / portfolio review), if any.
+  const intakeKinds = intakeKindsForCart(orderItems.map((i) => i.sku));
+
   const addr = session.collected_information?.shipping_details?.address ?? session.customer_details?.address ?? null;
   const orderNo = `ORD-${sessionId.slice(-8).toUpperCase()}`;
   const now = new Date();
@@ -201,7 +225,8 @@ export async function POST(req: Request) {
     console.error("Webhook: stock decrement failed:", error);
   }
 
-  // Vouchers: render a signed PDF per code and email them straight to the customer (bcc Joep).
+  // Vouchers: render a signed PDF per code and email them straight to the customer. Joep is CC'd
+  // (visible, so a reply reaches everyone) and set as reply-to, so a buyer can book by replying.
   const customerEmail = session.customer_details?.email ?? "";
   if (voucherJobs.length > 0 && customerEmail && env.RESEND_API_KEY) {
     try {
@@ -213,10 +238,11 @@ export async function POST(req: Request) {
       }
       const firstName = (session.customer_details?.name ?? "").split(" ")[0];
       const many = voucherJobs.length > 1;
+      const inviteLines = intakeInviteLines(intakeKinds, env.NEXT_PUBLIC_URL);
       await new Resend(env.RESEND_API_KEY).emails.send({
         from: env.RESEND_EMAIL_FROM || "Joep Hijwegen <onboarding@resend.dev>",
         to: customerEmail,
-        bcc: NOTIFY_TO,
+        cc: NOTIFY_TO,
         replyTo: NOTIFY_TO,
         subject: many ? "Your vouchers — Joep Hijwegen" : "Your voucher — Joep Hijwegen",
         text: [
@@ -227,6 +253,7 @@ export async function POST(req: Request) {
           voucherJobs.map((j) => `• ${j.subject} — code ${j.code}`).join("\n"),
           "",
           "Each voucher has a unique code and is redeemable any time — it never expires. To book, just reply to this email with your code and I'll arrange a date and time that suits you. They also make a great gift: forward the PDF to whoever it's for.",
+          ...(inviteLines.length > 0 ? ["", ...inviteLines] : []),
           "",
           "See you soon,",
           "Joep Hijwegen",
@@ -236,6 +263,36 @@ export async function POST(req: Request) {
       });
     } catch (error) {
       console.error("Webhook: voucher email failed:", error);
+    }
+  }
+
+  // Direct bookings (a workshop/review bought outright, no voucher PDF): send a thank-you + intake
+  // invite. CC'd to Joep, reply-to Joep, so the buyer can reply straight to him.
+  if (voucherJobs.length === 0 && intakeKinds.length > 0 && customerEmail && env.RESEND_API_KEY) {
+    try {
+      const firstName = (session.customer_details?.name ?? "").split(" ")[0];
+      await new Resend(env.RESEND_API_KEY).emails.send({
+        from: env.RESEND_EMAIL_FROM || "Joep Hijwegen <onboarding@resend.dev>",
+        to: customerEmail,
+        cc: NOTIFY_TO,
+        replyTo: NOTIFY_TO,
+        subject: "Thank you — one quick next step",
+        text: [
+          firstName ? `Hi ${firstName},` : "Hi,",
+          "",
+          "Thank you for booking — I'm really looking forward to it.",
+          "",
+          ...intakeInviteLines(intakeKinds, env.NEXT_PUBLIC_URL),
+          "",
+          "If you have any questions in the meantime, just reply to this email.",
+          "",
+          "See you soon,",
+          "Joep Hijwegen",
+          "joephijwegen.com",
+        ].join("\n"),
+      });
+    } catch (error) {
+      console.error("Webhook: intake invite email failed:", error);
     }
   }
 

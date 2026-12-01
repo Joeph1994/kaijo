@@ -70,6 +70,15 @@ function storeHub(S: StructureBuilder) {
                 .defaultOrdering([{ field: "receivedAt", direction: "desc" }])
             ),
 
+          S.listItem()
+            .title("Intakes")
+            .icon(() => <>📝</>)
+            .child(
+              S.documentTypeList("intake")
+                .title("Intakes")
+                .defaultOrdering([{ field: "receivedAt", direction: "desc" }])
+            ),
+
           S.divider(),
 
           S.listItem()

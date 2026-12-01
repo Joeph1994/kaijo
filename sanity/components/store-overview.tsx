@@ -5,15 +5,17 @@ import { useRouter } from "sanity/router";
 
 type Order = { _id: string; orderNo?: string; customerName?: string; total?: number; status?: string; placedAt?: string };
 type Enquiry = { _id: string; kind?: string; subject?: string; email?: string; replied?: boolean; receivedAt?: string };
+type Intake = { _id: string; kind?: string; name?: string; email?: string; handled?: boolean; receivedAt?: string };
 type StockItem = { sku?: string; label?: string; stock?: number | null };
 type Book = { title?: string; variants?: Array<{ name?: string; stock?: number | null }> };
-type Data = { orders: Order[]; enquiries: Enquiry[]; printStock: StockItem[]; books: Book[] };
+type Data = { orders: Order[]; enquiries: Enquiry[]; intakes: Intake[]; printStock: StockItem[]; books: Book[] };
 
 const LOW_STOCK = 3;
 
 const QUERY = `{
   "orders": *[_type == "order"] | order(placedAt desc){ _id, orderNo, customerName, total, status, placedAt },
   "enquiries": *[_type == "contactFormSubmission"] | order(receivedAt desc){ _id, kind, subject, email, replied, receivedAt },
+  "intakes": *[_type == "intake"] | order(receivedAt desc){ _id, kind, name, email, handled, receivedAt },
   "printStock": *[_id == "storeStock"][0].items[]{ sku, label, stock },
   "books": *[_type == "book"]{ title, variants[]{ name, stock } }
 }`;
@@ -73,9 +75,11 @@ export function StoreOverview() {
 
   const orders = data.orders ?? [];
   const enquiries = data.enquiries ?? [];
+  const intakes = data.intakes ?? [];
   const revenue = orders.filter((o) => o.status === "paid" || o.status === "shipped").reduce((s, o) => s + (o.total ?? 0), 0);
   const toFulfil = orders.filter((o) => o.status === "paid");
   const unreplied = enquiries.filter((e) => !e.replied);
+  const toPrep = intakes.filter((i) => !i.handled);
   const lowStock = [
     ...(data.printStock ?? [])
       .filter((i) => typeof i.stock === "number" && (i.stock as number) <= LOW_STOCK)
@@ -90,10 +94,11 @@ export function StoreOverview() {
   return (
     <Box padding={4}>
       <Stack space={5}>
-        <Grid columns={[1, 3]} gap={3}>
+        <Grid columns={[1, 2, 4]} gap={3}>
           <Stat label="Revenue (paid)" value={`€${Math.round(revenue).toLocaleString("en-GB")}`} />
           <Stat label="Orders to fulfil" value={`${toFulfil.length}`} tone={toFulfil.length ? "caution" : undefined} />
           <Stat label="Unreplied enquiries" value={`${unreplied.length}`} tone={unreplied.length ? "caution" : undefined} />
+          <Stat label="Intakes to prep" value={`${toPrep.length}`} tone={toPrep.length ? "caution" : undefined} />
         </Grid>
 
         {lowStock.length > 0 && (
@@ -170,6 +175,38 @@ export function StoreOverview() {
                   </Badge>
                   <Text size={1} muted>
                     {e.kind ?? ""} · {shortDate(e.receivedAt)}
+                  </Text>
+                </Flex>
+              </Flex>
+            </Button>
+          ))}
+        </Stack>
+
+        <Stack space={3}>
+          <Text size={1} weight="semibold" muted>
+            Recent intakes
+          </Text>
+          {intakes.length === 0 && (
+            <Text size={1} muted>
+              No intakes yet.
+            </Text>
+          )}
+          {intakes.slice(0, 6).map((i) => (
+            <Button
+              key={i._id}
+              mode="bleed"
+              padding={2}
+              onClick={() => open("intake", i._id)}
+              style={{ width: "100%", textAlign: "left" }}
+            >
+              <Flex align="center" justify="space-between" gap={3}>
+                <Text size={1}>{i.name || i.email || "Intake"}</Text>
+                <Flex align="center" gap={2}>
+                  <Badge tone={i.handled ? "positive" : "caution"} fontSize={0}>
+                    {i.handled ? "done" : "new"}
+                  </Badge>
+                  <Text size={1} muted>
+                    {i.kind === "review" ? "review" : "workshop"} · {shortDate(i.receivedAt)}
                   </Text>
                 </Flex>
               </Flex>

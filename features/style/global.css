@@ -5392,3 +5392,227 @@ input[type="search"] {
     @apply bg-white text-black;
   }
 }
+
+/*
+ * Post-booking intake forms — app/(web)/intake/* and features/store/intake/*. A standalone, narrow
+ * form page that lives on the themed site background (not a dark panel), so it uses --page-ink and
+ * flips cleanly between the white/dark themes like the rest of the site.
+ */
+.section_intake {
+  min-height: 70vh;
+}
+
+.intake_header {
+  margin-bottom: 2.5em;
+}
+
+.intake_heading {
+  margin: 0.6em 0 0;
+  font-size: 2em;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.intake_intro {
+  margin-top: 1em;
+  max-width: 38em;
+}
+
+.intake_intro p {
+  margin: 0 0 0.6em;
+  font-size: 1.02em;
+  line-height: 1.6;
+  opacity: 0.85;
+}
+
+.intake_intro p:last-child {
+  margin-bottom: 0;
+}
+
+.intake_form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6em;
+  max-width: 38em;
+}
+
+.intake_field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.intake_label {
+  font-family: "Basier Circle Mono", Arial, sans-serif;
+  font-size: 0.8em;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.intake_required {
+  opacity: 0.6;
+}
+
+.intake_input,
+.intake_textarea {
+  width: 100%;
+  padding: 0.7em 0.85em;
+  border: 1px solid color-mix(in srgb, var(--page-ink) 28%, transparent);
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--page-ink);
+  font: inherit;
+  font-size: 0.98em;
+}
+
+.intake_textarea {
+  min-height: 4.5em;
+  resize: vertical;
+}
+
+.intake_input::placeholder,
+.intake_textarea::placeholder {
+  color: color-mix(in srgb, var(--page-ink) 40%, transparent);
+}
+
+.intake_input:focus-visible,
+.intake_textarea:focus-visible {
+  outline: 2px solid var(--colors--accent-color, #ff9100);
+  outline-offset: 2px;
+  border-color: transparent;
+}
+
+.intake_help {
+  margin: 0;
+  font-size: 0.85em;
+  line-height: 1.45;
+  opacity: 0.6;
+}
+
+.intake_radios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em 1.2em;
+  margin-top: 0.1em;
+}
+
+.intake_radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  font-size: 0.95em;
+  cursor: pointer;
+}
+
+.intake_radio input {
+  width: 1em;
+  height: 1em;
+  accent-color: var(--page-ink);
+  cursor: pointer;
+}
+
+.intake_note {
+  padding: 1.1em 1.25em;
+  border: 1px solid color-mix(in srgb, var(--page-ink) 28%, transparent);
+  background: color-mix(in srgb, var(--page-ink) 5%, transparent);
+}
+
+.intake_note-title {
+  margin: 0 0 0.4em;
+  font-family: "Basier Circle Mono", Arial, sans-serif;
+  font-size: 0.8em;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.intake_note-body {
+  margin: 0 0 0.8em;
+  font-size: 0.95em;
+  line-height: 1.55;
+  opacity: 0.85;
+}
+
+.intake_note-link {
+  display: inline-block;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  transition: color 0.3s ease;
+}
+
+.intake_note-link:hover {
+  color: var(--colors--accent-color, #ff9100);
+}
+
+/* Hidden honeypot — off-screen but focusable only by bots. */
+.intake_honeypot {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.intake_button {
+  align-self: flex-start;
+  margin-top: 0.4em;
+  padding: 0.85em 1.6em;
+  border: 1px solid var(--page-ink);
+  background: var(--page-ink);
+  color: var(--page-bg);
+  font-family: "Basier Circle Mono", Arial, sans-serif;
+  font-size: 0.85em;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background 0.3s ease,
+    color 0.3s ease;
+}
+
+.intake_button:hover {
+  background: transparent;
+  color: var(--page-ink);
+}
+
+.intake_button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.intake_error {
+  margin: 0;
+  color: #c0392b;
+  font-size: 0.9em;
+  line-height: 1.45;
+}
+
+.intake_success {
+  max-width: 34em;
+}
+
+.intake_success-title {
+  margin: 0 0 0.5em;
+  font-size: 1.4em;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.intake_success-body {
+  margin: 0;
+  font-size: 1.02em;
+  line-height: 1.6;
+  opacity: 0.85;
+}
